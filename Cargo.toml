@@ -204,7 +204,7 @@ rayon = "1.5"
 rcgen = { version = "0.13", features = ["pem", "x509-parser"] }
 redux = { path = "libs/redux", features = ["serde"] }
 regex = "1"
-reqwest = { version = "0.12.8", features = ["blocking", "json"] }
+reqwest = { version = "0.12.8", default-features = false, features = ["blocking", "json", "charset", "http2", "rustls-tls"] }
 ring_buffer = "2.0.2"
 rsa = "0.9.10"
 rsexp = "0.2.3"
