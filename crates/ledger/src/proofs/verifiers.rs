@@ -10,6 +10,15 @@ use once_cell::sync::OnceCell;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
+/// ab84160: kimchi `VerifierIndex` uses `std::sync::OnceLock` (not once_cell's
+/// `OnceCell`) for `permutation_vanishing_polynomial_m`/`w`. This helper builds a
+/// pre-filled `OnceLock`, mirroring kimchi's own construction in `verifier_index.rs`.
+fn once_lock_with<T>(value: T) -> std::sync::OnceLock<T> {
+    let cell = std::sync::OnceLock::new();
+    let _ = cell.set(value);
+    cell
+}
+
 use ark_poly::{EvaluationDomain, Radix2EvaluationDomain};
 use kimchi::{
     circuits::{
@@ -359,8 +368,8 @@ fn make_verifier_index(index: VerifierIndex<Fq>) -> VerifierIndex<Fq> {
 
     VerifierIndex::<Fq> {
         srs,
-        permutation_vanishing_polynomial_m: OnceCell::from(permutation_vanishing_polynomial_m),
-        w: OnceCell::from(w),
+        permutation_vanishing_polynomial_m: once_lock_with(permutation_vanishing_polynomial_m),
+        w: once_lock_with(w),
         endo,
         linearization,
         powers_of_alpha,
@@ -464,10 +473,10 @@ pub fn make_zkapp_verifier_index(vk: &VerificationKey) -> VerifierIndex<Fq> {
         xor_comm: None,
         rot_comm: None,
         shift: *shift.shifts(),
-        permutation_vanishing_polynomial_m: OnceCell::with_value(permutation_vanishing_polynomial(
+        permutation_vanishing_polynomial_m: once_lock_with(permutation_vanishing_polynomial(
             domain, zk_rows,
         )),
-        w: { OnceCell::with_value(zk_w(domain, zk_rows)) },
+        w: { once_lock_with(zk_w(domain, zk_rows)) },
         endo: endo_q,
         lookup_index: None,
         linearization,
