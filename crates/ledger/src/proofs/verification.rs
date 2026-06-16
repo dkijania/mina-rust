@@ -772,7 +772,16 @@ pub fn verify_block(
 
     let accum_check =
         accumulator_check::accumulator_check(srs, &[protocol_state_proof]).unwrap_or(false);
-    let verified = verify_impl(&protocol_state_hash, protocol_state_proof, &vk).unwrap_or(false);
+    let verified_res = verify_impl(&protocol_state_hash, protocol_state_proof, &vk);
+    eprintln!(
+        "DEBUG verify_block: accum_check={accum_check} verify_impl={}",
+        match &verified_res {
+            Ok(true) => "Ok(true)".to_string(),
+            Ok(false) => "Ok(false)".to_string(),
+            Err(e) => format!("Err({e:?})"),
+        }
+    );
+    let verified = verified_res.unwrap_or(false);
     let ok = accum_check && verified;
 
     mina_core::info!(message = format!("verify_block OK={ok:?}"));
